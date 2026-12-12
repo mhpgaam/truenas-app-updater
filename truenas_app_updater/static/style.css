@@ -526,3 +526,5 @@ details.changelog pre {
   scroll-margin-bottom: 2rem;
 }
 .field label.check { display: flex; margin-bottom: 0; }
+
+.saved-warning { color: var(--warn, #b45309); font-weight: 600; }

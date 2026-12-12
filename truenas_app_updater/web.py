@@ -481,12 +481,19 @@ class Handler(BaseHTTPRequestHandler):
         """Back to the form, at its buttons, where the confirmation is shown."""
         self.redirect("/{}?saved=1#saved".format(key))
 
-    def actions(self, *buttons: str) -> str:
-        """The buttons of a form and, right after saving, the confirmation beside them."""
+    def actions(self, *buttons: str, warning: str = "") -> str:
+        """The buttons of a form and, right after saving, the confirmation beside them.
+
+        `warning` is the key of a text added to the confirmation when what was saved
+        leaves the tool doing nothing.
+        """
         saved = ""
         if self._param("saved"):
             saved = '<span id="saved" class="saved" role="status">{} {}</span>'.format(
                 TICK, esc(self.tr("saved")))
+            if warning:
+                saved += ' <span class="saved-warning">{}</span>'.format(
+                    esc(self.tr(warning)))
         return '<p class="actions">{}{}</p></form>'.format(" ".join(buttons), saved)
 
     # --- connection ------------------------------------------------------------------
@@ -652,7 +659,8 @@ class Handler(BaseHTTPRequestHandler):
                 + self.select_field("timezone", "field.timezone", zones, settings["timezone"],
                                     help_key="help.timezone",
                                     error=errors.get("timezone", ""))
-                + self.actions(self.button("btn.save"))
+                + self.actions(self.button("btn.save"),
+                               warning="" if settings["enabled"] else "schedule.off")
                 + '<p class="note">{}</p>'.format(esc(self.tr("schedule.rules"))))
 
     def _save_schedule(self) -> None:
@@ -708,21 +716,23 @@ class Handler(BaseHTTPRequestHandler):
     def page_history(self) -> None:
         runs = self.app.history.runs()[::-1][:SHOWN_RUNS]
         now = datetime.now(self.zone())
+        busy = bool(self.app.runner.view().busy)
         if not runs:
             content = '<p class="note">{}</p>'.format(esc(self.tr("history.empty")))
         else:
-            content = "".join(self._run(run, now) for run in runs)
-        busy = bool(self.app.runner.view().busy)
+            # Only the newest entry can be the run that is being made right now.
+            content = "".join(self._run(run, now, live=busy and index == 0)
+                              for index, run in enumerate(runs))
         self.send_page("history", self.tr("nav.history"), content,
                        refresh=BUSY_SECONDS if busy else 0)
 
-    def _run(self, run: dict, now) -> str:
+    def _run(self, run: dict, now, live: bool = False) -> str:
         started = datetime.fromisoformat(run["started"])
         if run["ended"]:
             seconds = (datetime.fromisoformat(run["ended"]) - started).total_seconds()
             length = self.tr("history.took", duration=i18n.duration(seconds))
         else:
-            length = self.tr("history.unfinished")
+            length = self.tr("history.running" if live else "history.unfinished")
         when = started.astimezone(self.zone()).strftime("%Y-%m-%d %H:%M")
         items = "".join(self._item(item) for item in run["items"])
         if run["error"]:
@@ -730,7 +740,9 @@ class Handler(BaseHTTPRequestHandler):
                 else self.tr("history.error", error=run["error"])
             body = '<p class="error">{}</p>'.format(esc(text))
         elif not items:
-            body = '<p class="muted">{}</p>'.format(esc(self.tr("history.nothing")))
+            # Until a run ends, an empty list does not mean there was nothing to do.
+            body = '<p class="muted">{}</p>'.format(esc(self.tr("history.nothing"))) \
+                if run["ended"] else ""
         else:
             body = "<ul>{}</ul>".format(items)
         return '<section class="run"><h2>{}</h2><p class="meta">{} · {}</p>{}</section>'.format(

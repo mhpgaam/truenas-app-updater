@@ -135,6 +135,7 @@ class UITest(unittest.TestCase):
             if self.nas.apps["nextcloud"]["app_version"] == "32.0.1":
                 break
             time.sleep(0.02)
+        self.assertNotIn("No app had an update", self.get("/history")[2])   # still running
         self.wait_idle()
         self.assertEqual(self.nas.apps["nextcloud"]["app_version"], "32.0.1")
         text = self.get("/history")[2]
@@ -154,6 +155,13 @@ class UITest(unittest.TestCase):
         self.assertEqual(settings["policies"]["bazarr"], "auto")
         self.assertEqual(len(settings["policies"]), len(self.nas.apps))
         self.assertIn("Ignored.", self.get("/")[2])
+
+        times = {"days": "0", "start": "03:00", "end": "06:00", "timezone": "UTC"}
+        self.post("/schedule", times)                       # saved, but switched off
+        self.assertIn("The schedule is off", self.get("/schedule?saved=1")[2])
+        self.assertNotIn("The schedule is off", self.get("/schedule")[2])
+        self.post("/schedule", {**times, "enabled": "on"})
+        self.assertNotIn("The schedule is off", self.get("/schedule?saved=1")[2])
 
         bad = {"enabled": "on", "start": "3", "end": "06:00", "timezone": "Mars/Base"}
         text = self.post("/schedule", bad)[2]

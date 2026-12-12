@@ -12,8 +12,9 @@ Apps page does.
 - Updates one app at a time, inside a maintenance window, and updates itself last.
 - No cloud service, no account, no notifications: what happened is in the History page.
 
-> **Beta, version 0.0.0.** This is an early test version. It changes the apps of your NAS:
-> start with every app set to wait for you, and read [Security](#security) first.
+> **Version 1.0.0.** Tested on one server so far (TrueNAS Community 25.10.8). It changes the
+> apps of your NAS: start with every app set to wait for you, and read
+> [Security](#security) first.
 
 Release notes: [CHANGELOG.md](CHANGELOG.md).
 
@@ -210,7 +211,7 @@ python3 -m truenas_app_updater --data ./data
 
 The image is built by GitHub Actions for `amd64` and `arm64` and published to
 `ghcr.io/mhpgaam/truenas-app-updater`: every push to `develop` replaces `:latest`, and a tag
-such as `v0.0.0` also publishes `:0.0.0`, which is never overwritten.
+such as `v1.0.0` also publishes `:1.0.0`, which is never overwritten.
 
 ### Trying a new build on the NAS at once
 
