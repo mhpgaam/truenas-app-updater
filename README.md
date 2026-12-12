@@ -209,7 +209,20 @@ python3 -m truenas_app_updater --data ./data
 ```
 
 The image is built by GitHub Actions for `amd64` and `arm64` and published to
-`ghcr.io/mhpgaam/truenas-app-updater`.
+`ghcr.io/mhpgaam/truenas-app-updater`: every push to `develop` replaces `:latest`, and a tag
+such as `v0.0.0` also publishes `:0.0.0`, which is never overwritten.
+
+### Trying a new build on the NAS at once
+
+TrueNAS looks for newer images only now and then. To run the image that was just built
+without waiting for it:
+
+1. **Apps → Configuration → Manage Container Images → Pull Image**: image name
+   `ghcr.io/mhpgaam/truenas-app-updater`, tag `latest`. Press **Save**.
+2. **Apps**, select `truenas-app-updater`, press **Edit** and then **Save** without changing
+   anything. The app is recreated with the new image; its settings are kept.
+
+The version in the footer of the page tells which build is running.
 
 ## Credits
 
