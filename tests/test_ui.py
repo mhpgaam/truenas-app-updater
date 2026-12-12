@@ -173,6 +173,14 @@ class UITest(unittest.TestCase):
         self.assertEqual(self.get("/lang?l=pt-BR&next=//evil.example")[1], "/")
 
 
+class ReadmeTest(unittest.TestCase):
+    def test_the_yaml_in_the_readme_is_the_compose_file(self):
+        root = SOURCES.parent
+        compose = (root / "compose.yaml").read_text(encoding="utf-8")
+        self.assertIn("```yaml\n" + compose + "```",
+                      (root / "README.md").read_text(encoding="utf-8"))
+
+
 class TextsTest(unittest.TestCase):
     def test_both_languages_have_the_same_texts(self):
         self.assertEqual(set(i18n._TEXTS["en"]), set(i18n._TEXTS["pt-BR"]))

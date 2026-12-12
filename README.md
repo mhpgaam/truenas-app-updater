@@ -51,9 +51,30 @@ In the TrueNAS web interface:
 1. Open **Apps**, then **Discover Apps**.
 2. Press the **⋮** button beside **Custom App** and choose **Install via YAML**.
 3. **Name**: `truenas-app-updater`.
-4. **Custom Config**: paste the content of [compose.yaml](compose.yaml). The file is used as
-   it is.
+4. **Custom Config**: paste the YAML below. It is used as it is.
 5. Press **Save**. After a moment the app is listed under **Apps** as Running.
+
+```yaml
+services:
+  truenas-app-updater:
+    image: ghcr.io/mhpgaam/truenas-app-updater:latest
+    container_name: truenas-app-updater   # the reset command relies on this name
+    restart: unless-stopped
+    logging:                        # the log holds only what was done to the apps
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "2"
+    ports:
+      - "8927:8927"                 # change the left-hand side to use another port
+    volumes:
+      - truenas-app-updater-data:/data
+
+volumes:
+  truenas-app-updater-data:
+```
+
+The same text is in [compose.yaml](compose.yaml).
 
 Then open `http://NAS-ADDRESS:8927`. The page says that the connection to TrueNAS has not
 been set up yet; that is the next step.
