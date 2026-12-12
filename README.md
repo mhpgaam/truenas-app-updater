@@ -46,31 +46,56 @@ update depends on the choice made for that app:
 
 ## Install
 
-**Apps → Discover Apps → ⋮ → Install via YAML**, name it `truenas-app-updater` and paste the
-content of [compose.yaml](compose.yaml). The file is used as it is.
+In the TrueNAS web interface:
 
-Then open `http://NAS-ADDRESS:8927`.
+1. Open **Apps**, then **Discover Apps**.
+2. Press the **⋮** button beside **Custom App** and choose **Install via YAML**.
+3. **Name**: `truenas-app-updater`.
+4. **Custom Config**: paste the content of [compose.yaml](compose.yaml). The file is used as
+   it is.
+5. Press **Save**. After a moment the app is listed under **Apps** as Running.
+
+Then open `http://NAS-ADDRESS:8927`. The page says that the connection to TrueNAS has not
+been set up yet; that is the next step.
+
+The image is public, so TrueNAS needs no registry sign-in to download it.
 
 The port is the only thing you may want to change in the YAML: edit the **left** number of
-`"8927:8927"`. On any other Docker host: `docker compose up -d`.
+`"8927:8927"`. TrueNAS does not pick a free port for an app installed from YAML; if the port
+is taken, the app does not start. On any other Docker host: `docker compose up -d`.
 
-## The TrueNAS user and its API key
+## The API key
 
-The updater signs in to TrueNAS as a user, with an API key. The key of an administrator
-works. To give it no more than it needs, create a user that can only manage apps:
+The updater signs in to TrueNAS as a user, with an API key of that user.
+
+1. In TrueNAS open **Credentials → Users** and press **API Keys**. The page is called
+   **User API Keys**.
+2. Press **Add**.
+3. **Name**: anything, for example `truenas-app-updater`. **Username**: the user the key
+   belongs to. Leave **Non-expiring** ticked.
+4. Press **Save**. TrueNAS shows the key **once**: copy it now.
+
+You will type that user name and that key on the updater's Connection page.
+
+### Which user
+
+The key of an administrator, such as `truenas_admin`, works and is the quickest way to start.
+
+To give the updater no more than it needs, create a user that can only manage apps and make
+the key for that user instead:
 
 1. **Credentials → Groups → Add**: a group, for example `app-updater`.
 2. **Credentials → Groups → Privileges → Add**: a privilege for that local group, with the
    role that allows changing apps (`APPS_WRITE`; it includes reading them).
 3. **Credentials → Users → Add**: a user, for example `updater`, member of that group. It
    needs no password login, no home directory and no shell.
-4. On that user, **API Keys → Add**. Copy the key: it is shown only once.
 
 ## First use
 
-1. **Connection.** Type the address of the NAS (`https://…`), the user name and the API key.
-   Press **Test**; **Save** is unlocked only by a passed test of exactly the values on the
-   screen. Leave "Verify the TrueNAS certificate" off for the self-signed certificate.
+1. **Connection.** Type the address of the NAS (`https://…`, the same address you open
+   TrueNAS with), the user name and the API key. Leave "Verify the TrueNAS certificate" off
+   for the self-signed certificate. Press **Test**: it must answer "Signed in. TrueNAS lists
+   N apps." **Save** is unlocked only by a passed test of exactly the values on the screen.
 2. **Apps.** Choose what happens to each app's updates. Everything starts as "never update
    by itself", so nothing changes until you decide.
 3. **Schedule.** Choose the time zone, the days, the start time and the time after which no
