@@ -58,7 +58,11 @@ class UITest(unittest.TestCase):
         self.post("/connection", {**form, "action": "test"})
         status, location, _ = self.post("/connection", {**form, "api_key": "",
                                                         "action": "save"})
-        self.assertEqual((status, location), (303, "/connection?saved=1"))
+        self.assertEqual((status, location), (303, "/connection?saved=1#saved"))
+        text = self.get("/connection?saved=1")[2]
+        self.assertIn('id="saved"', text)                   # beside the buttons
+        self.assertLess(text.index('value="save"'), text.index('id="saved"'))
+        self.assertNotIn('id="saved"', self.get("/connection")[2])
         self.wait_idle()
 
     def wait_idle(self):

@@ -474,13 +474,20 @@ class Handler(BaseHTTPRequestHandler):
                       values: dict | None = None) -> None:
         errors = errors or {}
         out = self.notice("error", self.tr(errors["_"])) if "_" in errors else ""
-        if self._param("saved"):
-            out += self.notice("ok", self.tr("saved"))
         out += getattr(self, "_form_" + key)(errors, values)
         self.send_page(key, self.tr("nav." + key), out)
 
     def _saved(self, key: str) -> None:
-        self.redirect("/{}?saved=1".format(key))
+        """Back to the form, at its buttons, where the confirmation is shown."""
+        self.redirect("/{}?saved=1#saved".format(key))
+
+    def actions(self, *buttons: str) -> str:
+        """The buttons of a form and, right after saving, the confirmation beside them."""
+        saved = ""
+        if self._param("saved"):
+            saved = '<span id="saved" class="saved" role="status">{} {}</span>'.format(
+                TICK, esc(self.tr("saved")))
+        return '<p class="actions">{}{}</p></form>'.format(" ".join(buttons), saved)
 
     # --- connection ------------------------------------------------------------------
 
@@ -509,7 +516,7 @@ class Handler(BaseHTTPRequestHandler):
                                      MASK if has_key else ""))
                + self.check_field("verify_tls", "field.verify_tls", values["verify_tls"],
                                   help_key="help.verify_tls")
-               + '<p class="actions">{} {}</p></form>'.format(
+               + self.actions(
                    self.button("btn.test", "test", "secondary" if ready else "primary"),
                    self.button("btn.save", "save", "primary" if ready else "secondary",
                                disabled=not ready)))
@@ -596,8 +603,7 @@ class Handler(BaseHTTPRequestHandler):
                         esc(self.tr("col.policy")), rows)
         else:
             out += '<p class="note">{}</p>'.format(esc(self.tr("apps.none")))
-        return out + general + '<p class="actions">{}</p></form>'.format(
-            self.button("btn.save"))
+        return out + general + self.actions(self.button("btn.save"))
 
     def _save_apps(self) -> None:
         view = self.app.runner.view()
@@ -646,7 +652,7 @@ class Handler(BaseHTTPRequestHandler):
                 + self.select_field("timezone", "field.timezone", zones, settings["timezone"],
                                     help_key="help.timezone",
                                     error=errors.get("timezone", ""))
-                + '<p class="actions">{}</p></form>'.format(self.button("btn.save"))
+                + self.actions(self.button("btn.save"))
                 + '<p class="note">{}</p>'.format(esc(self.tr("schedule.rules"))))
 
     def _save_schedule(self) -> None:
@@ -683,7 +689,7 @@ class Handler(BaseHTTPRequestHandler):
                                   error=errors.get("start_timeout", ""),
                                   attrs='min="{}" max="{}" required'.format(
                                       st.MIN_TIMEOUT, st.MAX_TIMEOUT))
-                + '<p class="actions">{}</p></form>'.format(self.button("btn.save")))
+                + self.actions(self.button("btn.save")))
 
     def _save_safety(self) -> None:
         form = self.fields()

@@ -513,3 +513,16 @@ details.changelog pre {
 .form.wide > .field { max-width: 42rem; }
 
 .stage { margin-left: -1.4rem; background: var(--suspect-bg); color: var(--suspect); font-weight: 700; }
+
+/* The confirmation of a save sits beside the button that was pressed; the page comes back
+   scrolled to it. */
+.actions { align-items: center; }
+.saved {
+  padding: 0.35rem 0.8rem;
+  border-radius: 0.5rem;
+  background: var(--up-bg);
+  color: var(--up);
+  font-weight: 600;
+  scroll-margin-bottom: 2rem;
+}
+.field label.check { display: flex; margin-bottom: 0; }
