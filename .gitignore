@@ -1,0 +1,12 @@
+# Personal context, never publish
+CLAUDE.local.md
+
+# Python
+__pycache__/
+
+# Local secrets and runtime data
+.env
+data/
+
+# Local virtual environment
+.venv/

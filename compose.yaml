@@ -1,0 +1,17 @@
+services:
+  truenas-app-updater:
+    image: ghcr.io/mhpgaam/truenas-app-updater:latest
+    container_name: truenas-app-updater   # the reset command relies on this name
+    restart: unless-stopped
+    logging:                        # the log holds only what was done to the apps
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "2"
+    ports:
+      - "8927:8927"                 # change the left-hand side to use another port
+    volumes:
+      - truenas-app-updater-data:/data
+
+volumes:
+  truenas-app-updater-data:
