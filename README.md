@@ -12,6 +12,9 @@ Apps page does.
 - Updates one app at a time, inside a maintenance window, and updates itself last.
 - No cloud service, no account, no notifications: what happened is in the History page.
 
+> **Beta, version 0.0.0.** This is an early test version. It changes the apps of your NAS:
+> start with every app set to wait for you, and read [Security](#security) first.
+
 Release notes: [CHANGELOG.md](CHANGELOG.md).
 
 ## How it works

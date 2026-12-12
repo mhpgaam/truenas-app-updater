@@ -5,7 +5,7 @@ import sys
 import threading
 import time
 
-from . import __version__, demo, runner, store, truenas, web
+from . import STAGE, __version__, demo, runner, store, truenas, web
 
 
 def main() -> int:
@@ -47,7 +47,8 @@ def main() -> int:
     app = web.App(store=config, history=history, runner=work, connect=connect, demo=args.demo)
     server = web.make_server(args.host, args.port, app)
     print("truenas-app-updater {}: listening on http://{}:{}{}".format(
-        __version__, args.host, args.port, " (demo mode)" if args.demo else ""), flush=True)
+        " ".join(filter(None, (__version__, STAGE))), args.host, args.port,
+        " (demo mode)" if args.demo else ""), flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -511,3 +511,5 @@ details.changelog pre {
 
 .form.wide { max-width: none; }
 .form.wide > .field { max-width: 42rem; }
+
+.stage { margin-left: -1.4rem; background: var(--suspect-bg); color: var(--suspect); font-weight: 700; }

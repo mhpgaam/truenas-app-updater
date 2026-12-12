@@ -16,7 +16,7 @@ from pathlib import Path
 from string import Template
 from urllib.parse import parse_qs, quote, urlsplit
 
-from . import __version__, i18n, policy, runner as rn
+from . import STAGE, __version__, i18n, policy, runner as rn
 from . import store as st
 from . import truenas
 
@@ -251,7 +251,8 @@ class Handler(BaseHTTPRequestHandler):
             content=content,
             lang_label=esc(self.tr("lang.label")),
             langs=langs,
-            version=esc(__version__),
+            version=esc(" ".join(filter(None, (__version__, STAGE)))),
+            stage='<span class="tag stage">{}</span>'.format(esc(STAGE)) if STAGE else "",
         )
         self.send_body(status, "text/html; charset=utf-8", body.encode("utf-8"))
 
